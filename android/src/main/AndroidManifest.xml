@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.dav_flutter_sdk">
+
+  <!-- Core verification service permissions -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+  <!-- REQUIRED: Foreground service location permission for API 34+ -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
+  <!-- Location permissions -->
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+  <!-- Keep device awake for tracking -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <!-- Network -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+  <!-- Camera and media permissions -->
+  <uses-permission android:name="android.permission.CAMERA" />
+  <!-- Deprecated on modern Android; rely on scoped storage / Photo Picker -->
+  <!-- <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" /> -->
+  <!-- <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /> -->
+
+  <!-- Android 13+ (API 33+) media permissions -->
+  <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+  <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+
+  <!-- Hardware features (optional to support devices without camera) -->
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.back" android:required="false" />
+
+  <!-- Intent queries for camera and media picker functionality -->
+  <queries>
+    <!-- Camera capture intent -->
+    <intent>
+      <action android:name="android.media.action.IMAGE_CAPTURE" />
+    </intent>
+
+    <!-- Gallery/media picker intents -->
+    <intent>
+      <action android:name="android.intent.action.GET_CONTENT" />
+      <data android:mimeType="image/*" />
+    </intent>
+
+    <intent>
+      <action android:name="android.intent.action.PICK" />
+      <data android:mimeType="image/*" />
+    </intent>
+
+    <!-- Settings app for permission management -->
+    <intent>
+      <action android:name="android.settings.APPLICATION_DETAILS_SETTINGS" />
+    </intent>
+
+    <!-- Photo picker (Android 13+) -->
+    <intent>
+      <action android:name="android.provider.action.PICK_IMAGES" />
+    </intent>
+  </queries>
+
+  <application>
+    <!-- FileProvider for camera image capture -->
+    <!-- Use applicationId so the authority matches the host app's package name -->
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.dav_flutter_sdk.fileprovider" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/davsdk_file_paths" />
+    </provider>
+
+    <!-- Note: No explicit foreground service is declared; background work uses WorkManager and geofencing broadcasts. -->
+
+    <!-- Boot receiver for verification resumption -->
+    <!-- IMPORTANT: exported must be true to receive system broadcasts like BOOT_COMPLETED -->
+    <receiver android:name="com.example.dav_flutter_sdk.VerificationBootReceiver" android:enabled="true" android:exported="true">
+      <intent-filter android:priority="1000">
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+        <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </receiver>
+
+    <!-- Location verification service -->
+    <service android:name="com.example.dav_flutter_sdk.LocationVerificationService" android:foregroundServiceType="location" android:enabled="true" android:exported="false" />
+
+    <!-- Receiver to handle notification dismissals -->
+    <receiver android:name="com.example.dav_flutter_sdk.NotificationDismissedReceiver" android:enabled="true" android:exported="false">
+      <intent-filter>
+        <action android:name="com.example.dav_flutter_sdk.NOTIFICATION_DISMISSED" />
+      </intent-filter>
+    </receiver>
+
+
+    <!-- Optional: Google Play Services metadata for camera features -->
+    <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version" />
+  </application>
+</manifest>

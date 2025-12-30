@@ -1,0 +1,16 @@
+import Flutter
+import UIKit
+import GoogleMaps // line added
+import dav_flutter_sdk
+
+@main
+@objc class AppDelegate: FlutterAppDelegate {
+  override func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+  ) -> Bool {
+    GeneratedPluginRegistrant.register(with: self)
+    GMSServices.provideAPIKey("AIzaSyCSXG5XddkRF4ntaSps5ocQtqxJmKVxAog") // line added
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+}

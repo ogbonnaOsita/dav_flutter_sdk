@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "266764342908",
+    "project_id": "transakt-fc20a",
+    "storage_bucket": "transakt-fc20a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:266764342908:android:9de8da212655e022c0dbf9",
+        "android_client_info": {
+          "package_name": "com.example.fintech_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAllWmpS_uIrUZdpGR917sAc4020e7a7dk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

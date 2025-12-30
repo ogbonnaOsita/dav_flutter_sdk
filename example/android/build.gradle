@@ -1,0 +1,28 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
+
+ext {
+    compileSdkVersion   = 35
+    targetSdkVersion    = 35
+    // minSdkVersion       = 21  // Adjust as needed
+    // versionCode         = 1   // Adjust as needed
+    // versionName         = "1.0.0"  // Adjust as needed
+    // ndkVersion          = "21.4.7075529"  // Only if using NDK
+}

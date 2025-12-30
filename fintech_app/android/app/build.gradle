@@ -1,0 +1,101 @@
+import java.util.Properties
+import java.io.FileInputStream
+
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    // Use flutter compileSdk if available; fallback to 36
+    compileSdk = 36
+    namespace = "com.example.fintech_app"
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+        coreLibraryDesugaringEnabled true
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+
+    defaultConfig {
+        applicationId = "com.example.fintech_app"
+        // Use Flutter-provided values where possible
+        minSdkVersion = flutter.minSdkVersion
+        targetSdk = 36
+
+        // Flutter template style: use flutterVersionCode / flutterVersionName if available
+        if (project.hasProperty("flutterVersionCode")) {
+            versionCode flutterVersionCode.toInteger()
+        } else {
+            versionCode 7
+        }
+        if (project.hasProperty("flutterVersionName")) {
+            versionName flutterVersionName
+        } else {
+            versionName "0.0.7"
+        }
+
+        multiDexEnabled true
+    }
+
+    signingConfigs {
+        // Create a release signing config if key.properties exists, otherwise leave it empty.
+        create("release") {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                // Enable both v1 (Jar) and v2 (Full APK) signing for compatibility
+                v1SigningEnabled true
+                v2SigningEnabled true
+            } else {
+                // No keystore.properties found — keep signing config present but empty.
+                // CI / release builds should provide a proper keystore.properties.
+                v1SigningEnabled true
+                v2SigningEnabled true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Important: use the 'release' signing config instead of debug
+            signingConfig signingConfigs.release
+            // Optionally enable minify/shrink for release
+            // minifyEnabled true
+            // proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            // debug uses the debug signing config automatically
+        }
+    }
+
+    // Optional: packagingOptions / splits / etc. Uncomment if needed
+    // packagingOptions {
+    //     resources.excludes += ["META-INF/DEPENDENCIES"]
+    // }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.2.2'
+    implementation 'androidx.multidex:multidex:2.0.1'
+    // Add your other dependencies here
+}

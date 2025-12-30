@@ -1,0 +1,104 @@
+group = "com.example.dav_flutter_sdk"
+version = "1.0-SNAPSHOT"
+
+buildscript {
+    ext.kotlin_version = "1.9.24"
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:8.5.2")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+apply plugin: "kotlin-parcelize"
+
+android {
+    namespace = "com.example.dav_flutter_sdk"
+    compileSdk = 35
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        // jvmTarget must be a String
+        jvmTarget = "11"
+    }
+
+    sourceSets {
+        main.java.srcDirs += "src/main/kotlin"
+        test.java.srcDirs += "src/test/kotlin"
+    }
+
+    defaultConfig {
+        minSdk = 21
+        // targetSdk is not required for libraries but can be specified
+        // Apps that use this library will use their own targetSdk
+        // FileProvider authority uses applicationId automatically via manifest: ${applicationId}.dav_flutter_sdk.fileprovider
+        consumerProguardFiles 'proguard-rules.pro'
+    }
+
+    testOptions {
+        unitTests.all {
+            useJUnitPlatform()
+
+            testLogging {
+               events "passed", "skipped", "failed", "standardOut", "standardError"
+               outputs.upToDateWhen { false }
+               showStandardStreams = true
+            }
+        }
+    }
+}
+
+// dependencies block must be at top-level (not inside android{})
+dependencies {
+    // Local AAR
+    // implementation files('libs/address-verification.aar')
+
+    // AndroidX Security for encrypted storage
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+
+    // OkHttp for HTTP networking
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+
+    // Native Android location services (Geofencing + fused location)
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
+    implementation 'com.google.android.gms:play-services-maps:18.2.0'
+
+    // WorkManager for reliable background tasks
+    implementation 'androidx.work:work-runtime-ktx:2.9.0'
+
+    // JSON parsing for native code
+    implementation 'org.json:json:20231013'
+
+    implementation 'com.google.code.gson:gson:2.10.1'
+
+    // Material Components for modern UI
+    implementation 'com.google.android.material:material:1.12.0'
+
+    // Coroutines for native async operations
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+
+    // Core Android dependencies
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+
+    // Testing dependencies
+    testImplementation "org.jetbrains.kotlin:kotlin-test"
+    testImplementation "org.mockito:mockito-core:5.0.0"
+}
